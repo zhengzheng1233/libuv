@@ -34,6 +34,19 @@ closed immediately after a call to :c:func:`uv_poll_stop` or :c:func:`uv_close`.
 .. note::
     On AIX, watching for disconnection is not supported.
 
+Poll handles and loop timeout
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Active poll handles register their file descriptors with the loop backend
+(``epoll``/``kqueue``/``poll``). On Unix, follow :c:func:`uv_poll_start` in
+``src/unix/poll.c`` which arms the backend via ``uv__io_start``; the backend
+implementations live in ``src/unix/linux.c``, ``src/unix/kqueue.c`` and
+``src/unix/posix-poll.c``. The event loop's blocking timeout is **not** derived
+from poll handles themselves. Instead it is calculated in
+``uv__backend_timeout`` (``src/unix/core.c``) from the loop state and the
+nearest timer, as described in :ref:`design` (see "Poll timeout is calculated").
+The public :c:func:`uv_backend_timeout` API exposes that computed timeout.
+
 Data types
 ----------
 
